@@ -1,0 +1,88 @@
+package com.doconnectai.analytics;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+
+import com.doconnectai.entity.Question;
+import com.doconnectai.repository.AnswerRepository;
+import com.doconnectai.repository.QuestionRepository;
+import com.doconnectai.repository.UserRepository;
+
+@Service
+public class AnalyticsServiceImpl
+        implements AnalyticsService {
+
+    private final UserRepository userRepository;
+    private final QuestionRepository questionRepository;
+    private final AnswerRepository answerRepository;
+
+    public AnalyticsServiceImpl(
+            UserRepository userRepository,
+            QuestionRepository questionRepository,
+            AnswerRepository answerRepository) {
+
+        this.userRepository = userRepository;
+        this.questionRepository = questionRepository;
+        this.answerRepository = answerRepository;
+    }
+
+    @Override
+    public AnalyticsResponse getDashboardData() {
+
+        long totalUsers =
+                userRepository.count();
+
+        long totalQuestions =
+                questionRepository.count();
+
+        long totalAnswers =
+                answerRepository.count();
+
+        return new AnalyticsResponse(
+                totalUsers,
+                totalQuestions,
+                totalAnswers);
+    }
+
+    @Override
+    public List<String> getTrendingTopics() {
+
+        List<Question> questions =
+                questionRepository.findAll();
+
+        Map<String, Integer> tagCount =
+                new HashMap<>();
+
+        for (Question question : questions) {
+
+            if (question.getTags() == null
+                    || question.getTags().isEmpty()) {
+                continue;
+            }
+
+            String[] tags =
+                    question.getTags().split(",");
+
+            for (String tag : tags) {
+
+                tag = tag.trim();
+
+                tagCount.put(
+                        tag,
+                        tagCount.getOrDefault(tag, 0) + 1);
+            }
+        }
+
+        return tagCount.entrySet()
+                .stream()
+                .sorted((a, b) ->
+                        b.getValue()
+                                .compareTo(a.getValue()))
+                .map(Map.Entry::getKey)
+                .limit(5)
+                .toList();
+    }
+}

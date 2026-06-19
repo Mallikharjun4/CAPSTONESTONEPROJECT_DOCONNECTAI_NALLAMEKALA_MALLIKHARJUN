@@ -1,0 +1,5 @@
+package com.doconnectai.moderation;
+
+public class ModerationController {
+
+}

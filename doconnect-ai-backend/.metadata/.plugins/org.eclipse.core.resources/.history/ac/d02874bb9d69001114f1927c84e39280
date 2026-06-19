@@ -1,0 +1,5 @@
+package com.doconnectai.exception;
+
+public class GlobalExceptionHandler {
+
+}

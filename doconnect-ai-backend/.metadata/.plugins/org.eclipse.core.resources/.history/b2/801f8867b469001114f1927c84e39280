@@ -1,0 +1,44 @@
+package com.doconnectai.analytics;
+
+import org.springframework.stereotype.Service;
+
+import com.doconnectai.repository.AnswerRepository;
+import com.doconnectai.repository.QuestionRepository;
+import com.doconnectai.repository.UserRepository;
+
+@Service
+public class AnalyticsServiceImpl
+        implements AnalyticsService {
+
+    private final UserRepository userRepository;
+    private final QuestionRepository questionRepository;
+    private final AnswerRepository answerRepository;
+
+    public AnalyticsServiceImpl(
+            UserRepository userRepository,
+            QuestionRepository questionRepository,
+            AnswerRepository answerRepository) {
+
+        this.userRepository = userRepository;
+        this.questionRepository = questionRepository;
+        this.answerRepository = answerRepository;
+    }
+
+    @Override
+    public AnalyticsResponse getDashboardData() {
+
+        long totalUsers =
+                userRepository.count();
+
+        long totalQuestions =
+                questionRepository.count();
+
+        long totalAnswers =
+                answerRepository.count();
+
+        return new AnalyticsResponse(
+                totalUsers,
+                totalQuestions,
+                totalAnswers);
+    }
+}

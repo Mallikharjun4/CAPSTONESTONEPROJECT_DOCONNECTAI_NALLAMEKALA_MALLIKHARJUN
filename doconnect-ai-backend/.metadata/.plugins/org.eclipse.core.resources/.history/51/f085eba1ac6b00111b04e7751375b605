@@ -1,0 +1,91 @@
+package com.doconnectai.service.impl;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.doconnectai.dto.request.QuestionRequest;
+import com.doconnectai.dto.response.QuestionResponse;
+import com.doconnectai.entity.Question;
+import com.doconnectai.recommendation.RecommendationService;
+import com.doconnectai.repository.QuestionRepository;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+@ExtendWith(MockitoExtension.class)
+class QuestionServiceImplTest {
+
+    @Mock
+    QuestionRepository questionRepository;
+
+    @Mock
+    RecommendationService recommendationService;
+
+    @InjectMocks
+    QuestionServiceImpl questionService;
+
+    @Test
+    void createQuestionSuccess() {
+
+        QuestionRequest request =
+                new QuestionRequest();
+
+        request.setTitle("JWT");
+        request.setDescription("Explain JWT");
+
+        when(recommendationService
+                .predictTags(anyString(),
+                        anyString()))
+                .thenReturn("jwt,spring");
+
+        when(questionRepository.save(any()))
+                .thenAnswer(i -> i.getArgument(0));
+
+        QuestionResponse response =
+                questionService.createQuestion(request);
+
+        assertEquals("JWT",
+                response.getTitle());
+    }
+
+    @Test
+    void getQuestionById() {
+
+        Question question =
+                Question.builder()
+                        .id(1L)
+                        .title("JWT")
+                        .build();
+
+        when(questionRepository.findById(1L))
+                .thenReturn(Optional.of(question));
+
+        QuestionResponse response =
+                questionService.getQuestionById(1L);
+
+        assertEquals("JWT",
+                response.getTitle());
+    }
+
+    @Test
+    void getAllQuestions() {
+
+        when(questionRepository.findAll())
+                .thenReturn(List.of(
+                        Question.builder()
+                                .id(1L)
+                                .build()));
+
+        assertEquals(
+                1,
+                questionService
+                        .getAllQuestions()
+                        .size());
+    }
+}

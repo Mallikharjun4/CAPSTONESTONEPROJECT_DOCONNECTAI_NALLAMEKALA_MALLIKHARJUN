@@ -1,0 +1,5 @@
+package com.doconnectai.repository;
+
+public class QuestionRepository {
+
+}

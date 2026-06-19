@@ -1,0 +1,5 @@
+@Override
+public long getActiveUsers() {
+
+    return userRepository.count();
+}

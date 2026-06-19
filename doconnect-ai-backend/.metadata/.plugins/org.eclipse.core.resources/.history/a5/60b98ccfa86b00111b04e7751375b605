@@ -1,0 +1,44 @@
+package com.doconnectai.controller;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.doconnectai.dto.request.AnswerRequest;
+import com.doconnectai.dto.response.AnswerResponse;
+import com.doconnectai.service.AnswerService;
+
+@RestController
+@RequestMapping("/api/answers")
+@CrossOrigin("*")
+public class AnswerController {
+
+    private final AnswerService answerService;
+
+    public AnswerController(
+            AnswerService answerService) {
+
+        this.answerService = answerService;
+    }
+
+    @PostMapping
+    public ResponseEntity<AnswerResponse>
+    createAnswer(
+            @RequestBody AnswerRequest request) {
+
+        return ResponseEntity.ok(
+                answerService.createAnswer(request));
+    }
+
+    @GetMapping("/{questionId}")
+    public ResponseEntity<List<AnswerResponse>>
+    getAnswers(
+            @PathVariable Long questionId) {
+
+        return ResponseEntity.ok(
+                answerService
+                        .getAnswersByQuestion(
+                                questionId));
+    }
+}

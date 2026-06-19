@@ -1,0 +1,7 @@
+package com.doconnectai.moderation;
+
+public interface ModerationService {
+
+    ModerationResponse checkContent(
+            ModerationRequest request);
+}

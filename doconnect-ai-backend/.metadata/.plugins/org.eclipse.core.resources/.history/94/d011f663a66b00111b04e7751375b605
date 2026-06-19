@@ -1,0 +1,5 @@
+package com.doconnectai.service.impl;
+
+public class AuthServiceImplTest {
+
+}

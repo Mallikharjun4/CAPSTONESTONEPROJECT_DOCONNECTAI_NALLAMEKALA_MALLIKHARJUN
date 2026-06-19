@@ -1,0 +1,5 @@
+package com.doconnectai.dto.request;
+
+public class ChangePasswordRequest {
+
+}

@@ -1,0 +1,8 @@
+package com.doconnectai.service;
+
+import com.doconnectai.dto.response.UserResponse;
+
+public interface UserService {
+
+    UserResponse getProfile(String email);
+}

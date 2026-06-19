@@ -1,0 +1,6 @@
+package com.doconnectai.analytics;
+
+public interface AnalyticsService {
+
+    AnalyticsResponse getDashboardData();
+}

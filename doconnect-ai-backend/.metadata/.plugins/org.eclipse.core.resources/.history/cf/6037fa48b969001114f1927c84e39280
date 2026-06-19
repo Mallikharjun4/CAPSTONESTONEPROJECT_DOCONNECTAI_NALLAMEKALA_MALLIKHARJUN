@@ -1,0 +1,87 @@
+package com.doconnectai.analytics;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+
+import com.doconnectai.entity.Question;
+import com.doconnectai.repository.AnswerRepository;
+import com.doconnectai.repository.QuestionRepository;
+import com.doconnectai.repository.UserRepository;
+
+@Service
+public class AnalyticsServiceImpl
+        implements AnalyticsService {
+
+    private final UserRepository userRepository;
+    private final QuestionRepository questionRepository;
+    private final AnswerRepository answerRepository;
+
+    public AnalyticsServiceImpl(
+            UserRepository userRepository,
+            QuestionRepository questionRepository,
+            AnswerRepository answerRepository) {
+
+        this.userRepository = userRepository;
+        this.questionRepository = questionRepository;
+        this.answerRepository = answerRepository;
+    }
+
+    @Override
+    public AnalyticsResponse getDashboardData() {
+
+        long totalUsers = userRepository.count();
+
+        long totalQuestions = questionRepository.count();
+
+        long totalAnswers = answerRepository.count();
+
+        long activeUsers = userRepository.count();
+
+        return new AnalyticsResponse(
+                totalUsers,
+                totalQuestions,
+                totalAnswers,
+                activeUsers);
+    }
+
+    @Override
+    public List<String> getTrendingTopics() {
+
+        List<Question> questions =
+                questionRepository.findAll();
+
+        Map<String, Long> tagCount =
+                questions.stream()
+                        .filter(q ->
+                                q.getTags() != null
+                                && !q.getTags().isBlank())
+                        .flatMap(q ->
+                                Arrays.stream(
+                                        q.getTags().split(",")))
+                        .map(String::trim)
+                        .collect(
+                                Collectors.groupingBy(
+                                        tag -> tag,
+                                        Collectors.counting()));
+
+        return tagCount.entrySet()
+                .stream()
+                .sorted((a, b) ->
+                        Long.compare(
+                                b.getValue(),
+                                a.getValue()))
+                .limit(5)
+                .map(Map.Entry::getKey)
+                .toList();
+    }
+
+    @Override
+    public long getActiveUsers() {
+
+        return userRepository.count();
+    }
+}
